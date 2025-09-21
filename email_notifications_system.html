@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Email Notifications System - Design Document</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        h3 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .architecture-diagram {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px 20px;
+            min-width: 150px;
+            text-align: center;
+            font-weight: 600;
+            color: #2c3e50;
+            position: relative;
+            flex: 1;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flow-box.service {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .flow-box.external {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+        }
+
+        .flow-box.user {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        .flow-arrow {
+            color: #3498db;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .event-list {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .event-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .event-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .event-trigger {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .matrix-table th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .matrix-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .recipient-tag {
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 2px;
+            display: inline-block;
+        }
+
+        .recipient-tag.customer { background: #27ae60; }
+        .recipient-tag.inspector { background: #f39c12; }
+        .recipient-tag.admin { background: #e74c3c; }
+
+        .template-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .template-header {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .template-content {
+            background: white;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: Georgia, serif;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+        .template-subject {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .implementation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .implementation-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .implementation-card h4 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .tech-tag {
+            background: #6c757d;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin: 2px;
+            display: inline-block;
+        }
+
+        .tech-tag.recommended { background: #28a745; }
+        .tech-tag.alternative { background: #ffc107; color: #333; }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .warning-box strong {
+            color: #856404;
+        }
+
+        ul li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .flow-container {
+                flex-direction: column;
+            }
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+            .implementation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Automated Email Notifications System</h1>
+        <p class="subtitle">Professional Design Document for Returns Processing System</p>
+
+        <h2>1. High-Level Notification Service Design</h2>
+        
+        <h3>System Architecture Integration</h3>
+        <p>The Notification Service acts as a <strong>decoupled microservice</strong> that listens to events published by the core Returns Processing System. This design ensures loose coupling, scalability, and maintainability while providing reliable email delivery to all stakeholders.</p>
+
+        <div class="architecture-diagram">
+            <h4 style="margin-top: 0; color: #2c3e50;">Architecture Overview</h4>
+            <div class="flow-container">
+                <div class="flow-box service">Returns Processing<br>Services</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">Event Queue<br>(Redis/RabbitMQ)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box service">Notification<br>Service</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box external">Email Provider<br>(SendGrid/SES)</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box user">Recipients<br>(Customer/Staff)</div>
+            </div>
+        </div>
+
+        <h3>Event-Driven Notification Triggers</h3>
+        <div class="event-list">
+            <div class="event-item">
+                <span class="event-name">return_request_created</span>
+                <span class="event-trigger">When customer submits a return request</span>
+            </div>
+            <div class="event-item">
+                <span class="event-name">return_request_assigned</span>
+                <span class="event-trigger">When return is assigned to warehouse inspector</span>
+            </div>
+            <div class="event-item">
+                <span class="event-name">inspection_completed</span>
+                <span class="event-trigger">When inspector records approval/rejection decision</span>
+            </div>
+            <div class="event-item">
+                <span class="event-name">return_shipment_created</span>
+                <span class="event-trigger">When return shipping label is generated</span>
+            </div>
+            <div class="event-item">
+                <span class="event-name">return_shipment_updated</span>
+                <span class="event-trigger">When shipment status changes (in transit, delivered)</span>
+            </div>
+            <div class="event-item">
+                <span class="event-name">inventory_updated</span>
+                <span class="event-trigger">When stock quantities are adjusted after return processing</span>
+            </div>
+        </div>
+
+        <h3>Service Publishers and Event Flow</h3>
+        <ul>
+            <li><strong>Returns API Service:</strong> Publishes return_request_created, return_request_assigned</li>
+            <li><strong>Inspection Service:</strong> Publishes inspection_completed</li>
+            <li><strong>Shipping Service:</strong> Publishes return_shipment_created, return_shipment_updated</li>
+            <li><strong>Inventory Service:</strong> Publishes inventory_updated</li>
+            <li><strong>Notification Service:</strong> Subscribes to all events and handles email delivery</li>
+        </ul>
+
+        <h2>2. Notification Workflow Diagram</h2>
+        
+        <div class="architecture-diagram">
+            <h4 style="margin-top: 0; color: #2c3e50;">Complete Email Notification Flow</h4>
+            
+            <div style="margin: 30px 0;">
+                <div class="flow-container">
+                    <div class="flow-box service" style="background: #e3f2fd;">Database<br>Change</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box service" style="background: #fff3e0;">Service Layer<br>Event Publish</div>
+                </div>
+            </div>
+            
+            <div style="margin: 30px 0;">
+                <div class="flow-container">
+                    <div class="flow-box service" style="background: #f3e5f5;">Event Queue<br>(Redis/RabbitMQ)</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box service" style="background: #e8f5e8;">Notification Service<br>Event Processing</div>
+                </div>
+            </div>
+            
+            <div style="margin: 30px 0;">
+                <div class="flow-container">
+                    <div class="flow-box service" style="background: #fce4ec;">Template Engine<br>Email Generation</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box external">Email Provider<br>(SendGrid/AWS SES)</div>
+                </div>
+            </div>
+            
+            <div style="margin: 30px 0;">
+                <div class="flow-container">
+                    <div class="flow-box user" style="background: #e0f2f1;">Customer<br>Email</div>
+                    <div class="flow-box user" style="background: #fff8e1;">Inspector<br>Email</div>
+                    <div class="flow-box user" style="background: #ffebee;">Admin<br>Email</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>3. Recipient Matrix</h2>
+        
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Description</th>
+                    <th>Recipients</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>return_request_created</code></td>
+                    <td>Customer submits return request</td>
+                    <td>
+                        <span class="recipient-tag customer">Customer</span>
+                        <span class="recipient-tag admin">Admin</span>
+                    </td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td><code>return_request_assigned</code></td>
+                    <td>Return assigned to warehouse inspector</td>
+                    <td>
+                        <span class="recipient-tag inspector">Inspector</span>
+                        <span class="recipient-tag customer">Customer</span>
+                    </td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td><code>inspection_completed</code></td>
+                    <td>Inspector approves/rejects return</td>
+                    <td>
+                        <span class="recipient-tag customer">Customer</span>
+                        <span class="recipient-tag admin">Admin</span>
+                    </td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td><code>return_shipment_created</code></td>
+                    <td>Return shipping label generated</td>
+                    <td>
+                        <span class="recipient-tag customer">Customer</span>
+                    </td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td><code>return_shipment_updated</code></td>
+                    <td>Shipment status changes</td>
+                    <td>
+                        <span class="recipient-tag customer">Customer</span>
+                        <span class="recipient-tag inspector">Inspector</span>
+                    </td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td><code>inventory_updated</code></td>
+                    <td>Stock quantities adjusted</td>
+                    <td>
+                        <span class="recipient-tag admin">Inventory Manager</span>
+                        <span class="recipient-tag admin">Admin</span>
+                    </td>
+                    <td>Low</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <strong>Note:</strong> All email notifications include a "Do Not Reply" notice and provide links to the customer portal or admin dashboard for further actions.
+        </div>
+
+        <h2>4. Professional Email Templates</h2>
+
+        <div class="template-box">
+            <div class="template-header">Template 1: Return Request Created (to Customer)</div>
+            <div class="template-content">
+                <div class="template-subject">Subject: Return Request Confirmed - #{{return_id}}</div>
+                <p>Dear {{customer_name}},</p>
+                <p>Thank you for submitting your return request. We have received your request and are processing it.</p>
+                <p><strong>Return Details:</strong><br>
+                Return ID: #{{return_id}}<br>
+                Order ID: {{order_id}}<br>
+                Reason: {{return_reason}}<br>
+                Status: Processing</p>
+                <p>Your return has been assigned to our {{assigned_warehouse}} facility for inspection. You will receive an update within 2-3 business days.</p>
+                <p>You can track your return status at: <a href="{{tracking_url}}">{{tracking_url}}</a></p>
+                <p>Thank you for your patience.</p>
+                <p>Best regards,<br>
+                Customer Service Team<br>
+                <em>This is an automated message. Please do not reply to this email.</em></p>
+            </div>
+        </div>
+
+        <div class="template-box">
+            <div class="template-header">Template 2: Inspection Completed (to Customer)</div>
+            <div class="template-content">
+                <div class="template-subject">Subject: Return {{#if approved}}Approved{{else}}Update{{/if}} - #{{return_id}}</div>
+                <p>Dear {{customer_name}},</p>
+                <p>We have completed the inspection of your returned item.</p>
+                <p><strong>Inspection Results:</strong><br>
+                Return ID: #{{return_id}}<br>
+                Inspection Date: {{inspection_date}}<br>
+                Outcome: <strong>{{inspection_outcome}}</strong></p>
+                {{#if approved}}
+                <p style="color: #28a745;"><strong>Good news!</strong> Your return has been approved. {{#if refund_amount}}A refund of ${{refund_amount}} will be processed within 3-5 business days.{{/if}}</p>
+                {{else}}
+                <p>Unfortunately, we were unable to approve your return for the following reason:</p>
+                <p style="background: #f8f9fa; padding: 10px; border-left: 3px solid #dc3545;">{{inspector_comments}}</p>
+                <p>If you have questions about this decision, please contact our customer service team.</p>
+                {{/if}}
+                <p>View full details: <a href="{{tracking_url}}">{{tracking_url}}</a></p>
+                <p>Best regards,<br>
+                Customer Service Team</p>
+            </div>
+        </div>
+
+        <div class="template-box">
+            <div class="template-header">Template 3: Inventory Updated (to Admin)</div>
+            <div class="template-content">
+                <div class="template-subject">Subject: Inventory Alert - Return Processing Update</div>
+                <p>Inventory Management Team,</p>
+                <p>The following inventory adjustment has been made due to return processing:</p>
+                <p><strong>Inventory Update Details:</strong><br>
+                Product: {{product_name}} (SKU: {{product_sku}})<br>
+                Warehouse: {{warehouse_name}}<br>
+                Previous Quantity: {{before_quantity}} units<br>
+                New Quantity: {{after_quantity}} units<br>
+                Change: {{change_quantity}} units<br>
+                Reason: {{update_reason}}</p>
+                <p><strong>Associated Return:</strong><br>
+                Return ID: #{{return_id}}<br>
+                Customer: {{customer_name}}<br>
+                Inspector: {{inspector_name}}<br>
+                Processed: {{processed_date}}</p>
+                <p>{{#if low_stock}}
+                <span style="color: #dc3545;"><strong>⚠️ Low Stock Alert:</strong> This item now has {{after_quantity}} units remaining, which is below the minimum threshold of {{minimum_threshold}} units.</span>
+                {{/if}}</p>
+                <p>Access inventory dashboard: <a href="{{dashboard_url}}">{{dashboard_url}}</a></p>
+                <p>Automated Inventory System</p>
+            </div>
+        </div>
+
+        <h2>5. Implementation Notes</h2>
+
+        <div class="implementation-grid">
+            <div class="implementation-card">
+                <h4>🚀 Recommended Email Providers</h4>
+                <p><span class="tech-tag recommended">SendGrid</span> - Best for high-volume transactional emails</p>
+                <p><span class="tech-tag recommended">AWS SES</span> - Cost-effective for AWS infrastructure</p>
+                <p><span class="tech-tag alternative">Mailgun</span> - Good alternative with strong API</p>
+                <p><span class="tech-tag alternative">Nodemailer + SMTP</span> - Self-hosted option</p>
+                <p><strong>Why SendGrid:</strong> Excellent deliverability, template management, analytics, and webhook support for bounce/delivery tracking.</p>
+            </div>
+
+            <div class="implementation-card">
+                <h4>⚡ Event Triggering Strategy</h4>
+                <p><strong>Database Triggers:</strong> Use PostgreSQL triggers to publish events on table changes (return_requests, inspections, etc.)</p>
+                <p><strong>Service-Level Events:</strong> Publish events from application services after successful operations</p>
+                <p><strong>Message Queue:</strong> <span class="tech-tag recommended">Redis Pub/Sub</span> or <span class="tech-tag alternative">RabbitMQ</span> for reliable event delivery</p>
+                <p><strong>Event Schema:</strong> Include event_type, timestamp, payload, and correlation_id for tracing</p>
+            </div>
+
+            <div class="implementation-card">
+                <h4>🔄 Retry & Failure Handling</h4>
+                <p><strong>Exponential Backoff:</strong> Retry failed emails with increasing delays (1s, 5s, 25s, 2m, 10m)</p>
+                <p><strong>Dead Letter Queue:</strong> Move permanently failed messages to DLQ for manual review</p>
+                <p><strong>Circuit Breaker:</strong> Temporarily stop sending if email provider is down</p>
+                <p><strong>Monitoring:</strong> Track email delivery rates, bounce rates, and processing latency</p>
+            </div>
+
+            <div class="implementation-card">
+                <h4>🎨 Template Management</h4>
+                <p><strong>Template Engine:</strong> <span class="tech-tag recommended">Handlebars</span> for dynamic content rendering</p>
+                <p><strong>Template Storage:</strong> Store templates in database for easy updates without deployments</p>
+                <p><strong>A/B Testing:</strong> Support multiple template versions for optimization</p>
+                <p><strong>Localization:</strong> Multi-language template support for international customers</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <strong>Security Considerations:</strong> Implement rate limiting, email validation, and ensure no sensitive data (passwords, payment info) is included in email content. Use secure webhook endpoints for email provider callbacks.
+        </div>
+
+        <h3>Technology Stack Recommendation</h3>
+        <ul>
+            <li><span class="highlight">Event Queue:</span> Redis Pub/Sub for simplicity, RabbitMQ for guaranteed delivery</li>
+            <li><span class="highlight">Notification Service:</span> Node.js/Python microservice with horizontal scaling</li>
+            <li><span class="highlight">Email Provider:</span> SendGrid for production, AWS SES as backup</li>
+            <li><span class="highlight">Template Engine:</span> Handlebars.js with database-stored templates</li>
+            <li><span class="highlight">Monitoring:</span> Prometheus + Grafana for metrics, Sentry for error tracking</li>
+            <li><span class="highlight">Database:</span> PostgreSQL for notification logs and template storage</li>
+        </ul>
+
+        <h3>Performance & Scalability</h3>
+        <ul>
+            <li><strong>Asynchronous Processing:</strong> All email sending is non-blocking and queued</li>
+            <li><strong>Batch Processing:</strong> Group similar notifications to improve throughput</li>
+            <li><strong>Horizontal Scaling:</strong> Multiple notification service instances can process events concurrently</li>
+            <li><strong>Rate Limiting:</strong> Respect email provider rate limits to avoid throttling</li>
+            <li><strong>Caching:</strong> Cache compiled templates and user preferences for faster processing</li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns Processing System - Transaction Flow & Data Integrity</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 18px;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: #2c3e50;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        h4 {
+            color: #34495e;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Transaction Flow Diagram Styles */
+        .flow-diagram {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 2px solid #bdc3c7;
+            border-radius: 12px;
+            padding: 40px 30px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flow-diagram::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #e74c3c);
+        }
+
+        .flow-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .step-box {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px 20px;
+            min-width: 200px;
+            text-align: center;
+            font-weight: 600;
+            color: #2c3e50;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-box.start { 
+            background: #e8f5e8; 
+            border-color: #27ae60; 
+        }
+
+        .step-box.decision { 
+            background: #fff3cd; 
+            border-color: #f39c12; 
+            clip-path: polygon(20px 0%, 100% 0%, calc(100% - 20px) 100%, 0% 100%);
+            padding: 15px 40px;
+        }
+
+        .step-box.process { 
+            background: #e3f2fd; 
+            border-color: #2196f3; 
+        }
+
+        .step-box.end { 
+            background: #fce4ec; 
+            border-color: #e91e63; 
+            border-radius: 50px;
+        }
+
+        .step-arrow {
+            flex: 1;
+            height: 2px;
+            background: #3498db;
+            position: relative;
+            margin: 0 15px;
+        }
+
+        .step-arrow::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: -6px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid #3498db;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+        }
+
+        .step-arrow.conditional {
+            background: #f39c12;
+        }
+
+        .step-arrow.conditional::after {
+            border-left-color: #f39c12;
+        }
+
+        .flow-branch {
+            margin-left: 50px;
+            border-left: 2px solid #bdc3c7;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .flow-branch::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 25px;
+            width: 15px;
+            height: 2px;
+            background: #bdc3c7;
+        }
+
+        .branch-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        /* Step Detail Styles */
+        .step-details {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .step-title {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .step-actions {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .step-actions h5 {
+            color: #495057;
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step-actions ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+
+        .step-actions li {
+            margin-bottom: 5px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Data Integrity Styles */
+        .integrity-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .integrity-header {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .integrity-icon {
+            width: 24px;
+            height: 24px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .constraint-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .constraint-table th,
+        .constraint-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .constraint-table th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .constraint-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .constraint-type {
+            background: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .constraint-type.fk { background: #fd7e14; }
+        .constraint-type.unique { background: #0dcaf0; }
+        .constraint-type.check { background: #20c997; }
+        .constraint-type.not-null { background: #dc3545; }
+
+        .validation-box {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .validation-rule {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 3px;
+        }
+
+        .validation-rule:last-child {
+            margin-bottom: 0;
+        }
+
+        .rule-icon {
+            width: 20px;
+            height: 20px;
+            background: #28a745;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .rule-content {
+            flex: 1;
+        }
+
+        .rule-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 3px;
+        }
+
+        .rule-description {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+            margin: 20px 0;
+        }
+
+        .warning-box .warning-title {
+            color: #856404;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            border-radius: 0 5px 5px 0;
+            margin: 20px 0;
+        }
+
+        .info-box .info-title {
+            color: #0c5460;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .code-snippet {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #495057;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .flow-step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-arrow {
+                width: 2px;
+                height: 30px;
+                margin: 10px auto;
+                background: #3498db;
+            }
+            
+            .step-arrow::after {
+                top: 22px;
+                left: -6px;
+                border-top: 10px solid #3498db;
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-bottom: none;
+            }
+            
+            .constraint-table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Returns Processing System</h1>
+        <p class="subtitle">Logical Transaction Flow and Data Integrity Handling</p>
+
+        <h2>1. Transaction Flow Diagram</h2>
+        
+        <div class="flow-diagram">
+            <div class="flow-title">Complete Returns Processing Transaction Flow</div>
+            
+            <!-- Main Flow -->
+            <div class="flow-step">
+                <div class="step-box start">Customer Initiates Return Request</div>
+                <div class="step-arrow"></div>
+                <div class="step-box process">Validate Shipment & Create Return Record</div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-box process">Assign to Warehouse Inspector</div>
+                <div class="step-arrow"></div>
+                <div class="step-box process">Send Assignment Notification</div>
+            </div>
+
+            <div class="flow-step">
+                <div class="step-box process">Inspector Receives Item</div>
+                <div class="step-arrow"></div>
+                <div class="step-box decision">Inspection Decision</div>
+            </div>
+
+            <!-- Conditional Branches -->
+            <div class="flow-branch">
+                <div class="branch-label">✓ If Approved</div>
+                <div class="flow-step">
+                    <div class="step-box process">Create Return Shipment Record</div>
+                    <div class="step-arrow conditional"></div>
+                    <div class="step-box process">Update Inventory Quantities</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-box process">Log Inventory Changes</div>
+                    <div class="step-arrow conditional"></div>
+                    <div class="step-box end">Send Approval Notification</div>
+                </div>
+            </div>
+
+            <div class="flow-branch">
+                <div class="branch-label">✗ If Rejected</div>
+                <div class="flow-step">
+                    <div class="step-box process">Update Return Status</div>
+                    <div class="step-arrow conditional"></div>
+                    <div class="step-box end">Send Rejection Notification</div>
+                </div>
+            </div>
+
+            <div class="flow-branch">
+                <div class="branch-label">🔧 If Needs Repair</div>
+                <div class="flow-step">
+                    <div class="step-box process">Route to Repair Department</div>
+                    <div class="step-arrow conditional"></div>
+                    <div class="step-box process">Update Inventory (Repair Queue)</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>2. Step-by-Step Logical Transaction Flow</h2>
+
+        <div class="step-details">
+            <div class="step-title">Step 1: Return Request Creation</div>
+            <p>The customer initiates a return request through the web interface or API, providing the shipment ID and reason for return.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Validate shipment_id exists in shipments table</li>
+                    <li>Verify customer ownership of shipment</li>
+                    <li>Check for existing return requests (prevent duplicates)</li>
+                    <li>Insert new record into return_requests table</li>
+                    <li>Set initial status to 'REQUESTED'</li>
+                    <li>Assign to nearest warehouse based on shipping address</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>INSERT INTO return_requests (id, shipment_id, customer_id, status, reason, ...)</li>
+                    <li>Trigger: Publish return_request_created event</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-details">
+            <div class="step-title">Step 2: Warehouse Assignment</div>
+            <p>The system automatically assigns the return to the appropriate warehouse based on proximity and capacity, updating the return status.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Update return_requests.status to 'ASSIGNED'</li>
+                    <li>Set assigned_warehouse field</li>
+                    <li>Update updated_at timestamp</li>
+                    <li>Queue assignment notification to inspector</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>UPDATE return_requests SET status = 'ASSIGNED', assigned_warehouse = ?, updated_at = NOW()</li>
+                    <li>Trigger: Publish return_assigned event</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-details">
+            <div class="step-title">Step 3: Inspection Process</div>
+            <p>The warehouse inspector examines the returned item and records the inspection outcome, which determines the subsequent processing path.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Insert inspection record with outcome (APPROVED/REJECTED/NEEDS_REPAIR)</li>
+                    <li>Update return_requests.status to 'INSPECTED'</li>
+                    <li>Store inspector comments and photos</li>
+                    <li>Begin conditional processing based on outcome</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>INSERT INTO inspections (return_request_id, outcome, comments, inspector_id, ...)</li>
+                    <li>UPDATE return_requests SET status = 'INSPECTED'</li>
+                    <li>Trigger: Publish inspection_completed event</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-details">
+            <div class="step-title">Step 4: Return Shipment Tracking</div>
+            <p>For approved returns, the system creates a return shipment record to track the package status from customer to warehouse.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Generate unique tracking number</li>
+                    <li>Insert return_shipments record</li>
+                    <li>Set initial status to 'CREATED'</li>
+                    <li>Update status as package moves through carrier network</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>INSERT INTO return_shipments (return_request_id, tracking_number, carrier, ...)</li>
+                    <li>UPDATE return_shipments SET status = ? WHERE tracking_number = ?</li>
+                    <li>Trigger: Publish shipment_updated events</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-details">
+            <div class="step-title">Step 5: Inventory Update Process</div>
+            <p>When a return is approved, the system updates inventory quantities and creates an audit trail of all changes.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Lock inventory record to prevent concurrent modifications</li>
+                    <li>Calculate new quantity (typically -1 for returned item)</li>
+                    <li>Update inventory.quantity field</li>
+                    <li>Create audit record in inventory_updates table</li>
+                    <li>Update return_requests.status to 'COMPLETED'</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>UPDATE inventory SET quantity = quantity + ? WHERE id = ? (with row lock)</li>
+                    <li>INSERT INTO inventory_updates (inventory_id, return_request_id, change_quantity, ...)</li>
+                    <li>UPDATE return_requests SET status = 'COMPLETED'</li>
+                    <li>Trigger: Publish inventory_updated event</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step-details">
+            <div class="step-title">Step 6: Notification Delivery</div>
+            <p>Throughout the entire process, automated notifications are sent to relevant stakeholders at each status change.</p>
+            <div class="step-actions">
+                <h5>Transaction Operations:</h5>
+                <ul>
+                    <li>Listen to published events from previous steps</li>
+                    <li>Generate appropriate email template based on event type</li>
+                    <li>Send notifications to customers, inspectors, and admins</li>
+                    <li>Log notification delivery status for auditing</li>
+                </ul>
+                <h5>Database Changes:</h5>
+                <ul>
+                    <li>INSERT INTO notification_log (event_type, recipient, status, sent_at, ...)</li>
+                    <li>No direct database modifications (read-only operations)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>3. Data Integrity Handling</h2>
+
+        <div class="integrity-section">
+            <div class="integrity-header">
+                <div class="integrity-icon">FK</div>
+                Foreign Key Constraints & Referential Integrity
+            </div>
+            
+            <table class="constraint-table">
+                <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th>Column</th>
+                        <th>References</th>
+                        <th>Constraint Type</th>
+                        <th>On Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>return_requests</td>
+                        <td>shipment_id</td>
+                        <td>shipments.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>RESTRICT</td>
+                    </tr>
+                    <tr>
+                        <td>return_requests</td>
+                        <td>customer_id</td>
+                        <td>users.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>RESTRICT</td>
+                    </tr>
+                    <tr>
+                        <td>inspections</td>
+                        <td>return_request_id</td>
+                        <td>return_requests.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>CASCADE</td>
+                    </tr>
+                    <tr>
+                        <td>inspections</td>
+                        <td>inspector_id</td>
+                        <td>users.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>RESTRICT</td>
+                    </tr>
+                    <tr>
+                        <td>return_shipments</td>
+                        <td>return_request_id</td>
+                        <td>return_requests.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>CASCADE</td>
+                    </tr>
+                    <tr>
+                        <td>inventory_updates</td>
+                        <td>inventory_id</td>
+                        <td>inventory.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>RESTRICT</td>
+                    </tr>
+                    <tr>
+                        <td>inventory_updates</td>
+                        <td>return_request_id</td>
+                        <td>return_requests.id</td>
+                        <td><span class="constraint-type fk">FK</span></td>
+                        <td>SET NULL</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box">
+                <div class="info-title">Referential Integrity Benefits</div>
+                <p>Foreign key constraints ensure that related records always exist, preventing orphaned data and maintaining logical consistency across all tables in the returns processing workflow.</p>
+            </div>
+        </div>
+
+        <div class="integrity-section">
+            <div class="integrity-header">
+                <div class="integrity-icon">TX</div>
+                Transaction Atomicity & ACID Compliance
+            </div>
+            
+            <div class="validation-box">
+                <div class="validation-rule">
+                    <div class="rule-icon">A</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Atomicity</div>
+                        <div class="rule-description">All database operations within a transaction succeed together or are rolled back completely. Critical for inventory updates and status changes.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">C</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Consistency</div>
+                        <div class="rule-description">Database constraints ensure data remains valid after each transaction. Status transitions follow defined workflows.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">I</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Isolation</div>
+                        <div class="rule-description">Concurrent transactions don't interfere with each other. Row-level locking prevents double processing of returns.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">D</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Durability</div>
+                        <div class="rule-description">Completed transactions are permanently stored and survive system failures. Critical for inventory and financial records.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-snippet">
+<strong>Example Transaction Pattern:</strong>
+
+BEGIN TRANSACTION;
+  -- Step 1: Update return status
+  UPDATE return_requests 
+  SET status = 'INSPECTED', updated_at = NOW() 
+  WHERE id = ?;
+  
+  -- Step 2: Create inspection record
+  INSERT INTO inspections 
+  (return_request_id, outcome, comments, inspector_id, inspection_date) 
+  VALUES (?, ?, ?, ?, NOW());
+  
+  -- Step 3: Update inventory (if approved)
+  UPDATE inventory 
+  SET quantity = quantity - 1 
+  WHERE id = ? AND quantity > 0;
+  
+  -- Step 4: Log inventory change
+  INSERT INTO inventory_updates 
+  (inventory_id, return_request_id, change_quantity, before_quantity, after_quantity) 
+  VALUES (?, ?, -1, ?, ?);
+  
+COMMIT; -- All operations succeed together
+            </div>
+        </div>
+
+        <div class="integrity-section">
+            <div class="integrity-header">
+                <div class="integrity-icon">🔒</div>
+                Concurrency Control & Race Condition Prevention
+            </div>
+            
+            <div class="validation-box">
+                <h4>Row-Level Locking Strategy</h4>
+                <div class="validation-rule">
+                    <div class="rule-icon">1</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Inventory Updates</div>
+                        <div class="rule-description">SELECT ... FOR UPDATE locks inventory rows during quantity changes to prevent double-processing of concurrent returns.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">2</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Return Status Changes</div>
+                        <div class="rule-description">Optimistic concurrency with version numbers prevents conflicting status updates from different inspectors.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">3</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Duplicate Return Prevention</div>
+                        <div class="rule-description">Unique constraints on (shipment_id, status) prevent multiple active return requests for the same shipment.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">Critical Race Conditions Handled</div>
+                <ul>
+                    <li><strong>Multiple inspectors</strong> attempting to process the same return simultaneously</li>
+                    <li><strong>Inventory depletion</strong> when processing multiple returns for the same product</li>
+                    <li><strong>Status conflicts</strong> when system updates occur during manual interventions</li>
+                    <li><strong>Double notifications</strong> prevented through event deduplication mechanisms</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="integrity-section">
+            <div class="integrity-header">
+                <div class="integrity-icon">✓</div>
+                Business Logic Validation Rules
+            </div>
+            
+            <div class="validation-box">
+                <h4>Return Request Validation</h4>
+                <div class="validation-rule">
+                    <div class="rule-icon">1</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Shipment Ownership</div>
+                        <div class="rule-description">Customers can only create returns for their own shipments. Verified through customer_id matching.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">2</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Return Window</div>
+                        <div class="rule-description">Returns must be initiated within 30 days of delivery date. Enforced at application level.</div>
+                    </div>
+                </div>
+                
+                <div class="validation-rule">
+                    <div class="rule-icon">3</div>
+                    <div class="rule-content">
+                        <div class="rule-title">Duplicate Prevention</div>
+                        <div

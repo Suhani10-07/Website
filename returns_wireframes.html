@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns Processing System - UI Wireframes</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .wireframe-container {
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            margin: 30px 0;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 900px;
+        }
+        .wireframe-header {
+            background: #e9ecef;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ccc;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .wireframe-content {
+            padding: 20px;
+        }
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .section-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            background: #f8f9fa;
+            color: #666;
+            box-sizing: border-box;
+        }
+        .form-textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .form-input.readonly {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .file-upload {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-radius: 4px;
+            color: #666;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .info-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+        .info-label {
+            font-weight: 500;
+            min-width: 150px;
+            color: #495057;
+        }
+        .info-value {
+            color: #6c757d;
+        }
+        .status-timeline {
+            margin: 20px 0;
+        }
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 30px;
+            width: 2px;
+            height: 40px;
+            background: #dee2e6;
+        }
+        .timeline-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #28a745;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #28a745;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .timeline-dot.pending {
+            background: #ffc107;
+            box-shadow: 0 0 0 2px #ffc107;
+        }
+        .timeline-dot.inactive {
+            background: #dee2e6;
+            box-shadow: 0 0 0 2px #dee2e6;
+        }
+        .timeline-content {
+            flex-grow: 1;
+        }
+        .timeline-status {
+            font-weight: bold;
+            color: #495057;
+        }
+        .timeline-date {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .explanation {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .explanation h4 {
+            margin: 0 0 8px 0;
+            color: #1565c0;
+        }
+        .explanation p {
+            margin: 0;
+            color: #424242;
+            line-height: 1.4;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .photo-placeholder {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 12px;
+        }
+        h1 {
+            text-align: center;
+            color: #343a40;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Returns Processing System - UI Wireframes</h1>
+    <p class="subtitle">Professional wireframes for return request processing, inspection, and tracking</p>
+
+    <!-- Wireframe 1: Return Request Page -->
+    <div class="wireframe-container">
+        <div class="wireframe-header">
+            1. Return Request Page (Linked to Shipment ID)
+        </div>
+        <div class="wireframe-content">
+            <div class="form-section">
+                <div class="section-title">Shipment Lookup</div>
+                <div class="form-group">
+                    <label class="form-label">Shipment ID *</label>
+                    <input type="text" class="form-input" placeholder="Enter shipment ID (e.g., SHP-2024-001)" value="">
+                    <button class="btn btn-secondary" style="margin-top: 8px; width: auto; padding: 6px 12px;">Lookup</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Shipment Details (Auto-populated)</div>
+                <div class="info-display">
+                    <div class="info-row">
+                        <div class="info-label">Customer:</div>
+                        <div class="info-value">John Smith (customer_id: 12345)</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Order ID:</div>
+                        <div class="info-value">ORD-2024-0789</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Shipment Date:</div>
+                        <div class="info-value">2024-01-15</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Items:</div>
+                        <div class="info-value">Wireless Headphones (SKU: WH-001), Phone Case (SKU: PC-024)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Return Request Details</div>
+                <div class="two-column">
+                    <div class="form-group">
+                        <label class="form-label">Return Reason *</label>
+                        <select class="form-select">
+                            <option>Select reason...</option>
+                            <option>DAMAGED</option>
+                            <option>WRONG_ITEM</option>
+                            <option>DEFECTIVE</option>
+                            <option>NOT_AS_DESCRIBED</option>
+                            <option>UNWANTED</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assigned Warehouse *</label>
+                        <select class="form-select">
+                            <option>Auto-assign nearest</option>
+                            <option>Warehouse A - New York</option>
+                            <option>Warehouse B - Chicago</option>
+                            <option>Warehouse C - Los Angeles</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason Description</label>
+                    <textarea class="form-textarea" placeholder="Please describe the issue in detail..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Upload Photos (Optional)</label>
+                    <div class="file-upload">
+                        📷 Drop files here or click to browse
+                        <div style="font-size: 12px; margin-top: 5px;">Supports: JPG, PNG, PDF (max 5MB each)</div>
+                    </div>
+                    <div class="photo-grid" style="margin-top: 10px;">
+                        <div class="photo-placeholder">Photo 1</div>
+                        <div class="photo-placeholder">Photo 2</div>
+                        <div class="photo-placeholder">+ Add More</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary">Submit Return Request</button>
+                <button class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="explanation">
+        <h4>Return Request Page Explanation</h4>
+        <p>This page captures return_requests table data by linking to existing shipments via shipment_id lookup. The form auto-populates customer and order details from the shipments table, then collects the required return reason (ENUM), description (TEXT), photos (JSONB), and assigned_warehouse fields. Upon submission, it creates a new return request with status 'REQUESTED'.</p>
+    </div>
+
+    <!-- Wireframe 2: Inspection Result Page -->
+    <div class="wireframe-container">
+        <div class="wireframe-header">
+            2. Inspection Result Page (For Warehouse Inspector)
+        </div>
+        <div class="wireframe-content">
+            <div class="form-section">
+                <div class="section-title">Return Request Information</div>
+                <div class="info-display">
+                    <div class="info-row">
+                        <div class="info-label">Return Request ID:</div>
+                        <div class="info-value">RET-2024-001</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Customer:</div>
+                        <div class="info-value">John Smith</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Original Reason:</div>
+                        <div class="info-value">DAMAGED</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Customer Description:</div>
+                        <div class="info-value">"Headphones arrived with cracked housing and loose wiring"</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Request Date:</div>
+                        <div class="info-value">2024-01-18 10:30 AM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Customer-Submitted Photos</div>
+                <div class="photo-grid">
+                    <div class="photo-placeholder">IMG_001.jpg</div>
+                    <div class="photo-placeholder">IMG_002.jpg</div>
+                    <div class="photo-placeholder">IMG_003.jpg</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Inspection Results</div>
+                <div class="form-group">
+                    <label class="form-label">Inspection Outcome *</label>
+                    <select class="form-select">
+                        <option>Select outcome...</option>
+                        <option>APPROVED</option>
+                        <option>REJECTED</option>
+                        <option>NEEDS_REPAIR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inspector Comments *</label>
+                    <textarea class="form-textarea" placeholder="Document findings, condition assessment, and rationale for decision..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Upload Inspection Photos</label>
+                    <div class="file-upload">
+                        📷 Document item condition with photos
+                        <div style="font-size: 12px; margin-top: 5px;">Required for quality control records</div>
+                    </div>
+                    <div class="photo-grid" style="margin-top: 10px;">
+                        <div class="photo-placeholder">Inspection 1</div>
+                        <div class="photo-placeholder">Inspection 2</div>
+                        <div class="photo-placeholder">+ Add More</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Inspector ID</label>
+                    <input type="text" class="form-input readonly" value="INSP-001 (Jane Doe)" readonly>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary">Save Inspection Result</button>
+                <button class="btn btn-secondary">Back to Queue</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="explanation">
+        <h4>Inspection Result Page Explanation</h4>
+        <p>This page displays return request details and allows warehouse inspectors to record findings in the inspections table. It captures the inspection outcome (ENUM: APPROVED, REJECTED, NEEDS_REPAIR), inspector comments (TEXT), and inspection photos (JSONB). The inspector_id is auto-populated from the logged-in user, and inspection_date is automatically set upon form submission.</p>
+    </div>
+
+    <!-- Wireframe 3: Return Tracking Page -->
+    <div class="wireframe-container">
+        <div class="wireframe-header">
+            3. Return Tracking Page (For Customer/Admin)
+        </div>
+        <div class="wireframe-content">
+            <div class="form-section">
+                <div class="section-title">Track Return</div>
+                <div class="form-group">
+                    <label class="form-label">Enter Return Request ID or Tracking Number</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="form-input" placeholder="RET-2024-001 or TRK-789456123" style="flex: 1;">
+                        <button class="btn btn-primary" style="width: auto; padding: 8px 16px;">Track</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Return Request Status</div>
+                <div class="info-display">
+                    <div class="info-row">
+                        <div class="info-label">Return ID:</div>
+                        <div class="info-value">RET-2024-001</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Current Status:</div>
+                        <div class="info-value" style="color: #28a745; font-weight: bold;">INSPECTED</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Customer:</div>
+                        <div class="info-value">John Smith</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Return Reason:</div>
+                        <div class="info-value">DAMAGED - Headphones cracked housing</div>
+                    </div>
+                </div>
+
+                <div class="status-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-status">REQUESTED</div>
+                            <div class="timeline-date">Jan 18, 2024 - 10:30 AM</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-status">ASSIGNED</div>
+                            <div class="timeline-date">Jan 18, 2024 - 2:15 PM</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-status">INSPECTED</div>
+                            <div class="timeline-date">Jan 20, 2024 - 11:45 AM</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot inactive"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-status">COMPLETED</div>
+                            <div class="timeline-date">Pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Return Shipment Details</div>
+                <div class="two-column">
+                    <div class="info-display">
+                        <div class="info-row">
+                            <div class="info-label">Carrier:</div>
+                            <div class="info-value">UPS</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Tracking Number:</div>
+                            <div class="info-value">1Z999AA1234567890</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Ship Date:</div>
+                            <div class="info-value">Jan 19, 2024</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Est. Delivery:</div>
+                            <div class="info-value">Jan 22, 2024</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Current Status:</div>
+                            <div class="info-value" style="color: #ffc107;">IN_TRANSIT</div>
+                        </div>
+                    </div>
+                    <div class="info-display">
+                        <div class="info-row">
+                            <div class="info-label">Inspection Outcome:</div>
+                            <div class="info-value" style="color: #28a745;">APPROVED</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Inspector Comments:</div>
+                            <div class="info-value">"Item confirmed damaged as described. Housing crack verified, internal components intact."</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Inventory Impact</div>
+                <div class="info-display">
+                    <div class="info-row">
+                        <div class="info-label">Product:</div>
+                        <div class="info-value">Wireless Headphones (SKU: WH-001)</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Warehouse:</div>
+                        <div class="info-value">Warehouse A - New York</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Before Quantity:</div>
+                        <div class="info-value">150 units</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">After Quantity:</div>
+                        <div class="info-value">149 units (1 unit marked as damaged)</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Update Type:</div>
+                        <div class="info-value">RETURN_PROCESSED</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Updated:</div>
+                        <div class="info-value">Jan 20, 2024 - 11:50 AM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary">Print Details</button>
+                <button class="btn btn-secondary">Email Update</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="explanation">
+        <h4>Return Tracking Page Explanation</h4>
+        <p>This comprehensive tracking page displays data from multiple tables: return_requests status progression, return_shipments tracking details, inspection outcomes, and inventory_updates showing quantity changes. The timeline visualizes status changes with timestamps, while shipment details show carrier information and delivery status. Inventory impact section displays before/after quantities from the inventory_updates table when returns are processed.</p>
+    </div>
+</body>
+</html>

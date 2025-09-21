@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Returns Processing System - Architecture Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        /* Layer Styling */
+        .layer {
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fdfdfd;
+        }
+
+        .layer-title {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .components {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .component {
+            background: white;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            min-width: 200px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .component h3 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .component p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .tech {
+            background: #ecf0f1;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            color: #34495e;
+        }
+
+        /* Color coding */
+        .frontend { border-color: #3498db; }
+        .frontend .layer-title { background: #3498db; }
+
+        .gateway { border-color: #9b59b6; }
+        .gateway .layer-title { background: #9b59b6; }
+
+        .backend { border-color: #27ae60; }
+        .backend .layer-title { background: #27ae60; }
+
+        .data { border-color: #e74c3c; }
+        .data .layer-title { background: #e74c3c; }
+
+        .external { border-color: #f39c12; }
+        .external .layer-title { background: #f39c12; }
+
+        /* Arrows */
+        .arrow {
+            text-align: center;
+            font-size: 2rem;
+            color: #95a5a6;
+            margin: 10px 0;
+        }
+
+        /* Flow diagram */
+        .flow {
+            margin-top: 30px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+
+        .flow h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .flow-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .flow-step {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .flow-arrow {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Returns Processing System Architecture</h1>
+            <p>Simple High-Level Design Overview</p>
+        </div>
+
+        <!-- Frontend Layer -->
+        <div class="layer frontend">
+            <div class="layer-title">Frontend Layer</div>
+            <div class="components">
+                <div class="component">
+                    <h3>Customer Portal</h3>
+                    <p>Return request creation and tracking</p>
+                    <div class="tech">React + TypeScript</div>
+                </div>
+                <div class="component">
+                    <h3>Inspector Dashboard</h3>
+                    <p>Inspection workflows and management</p>
+                    <div class="tech">React + Tailwind CSS</div>
+                </div>
+                <div class="component">
+                    <h3>Admin Console</h3>
+                    <p>System management and analytics</p>
+                    <div class="tech">React + Charts</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <!-- API Gateway -->
+        <div class="layer gateway">
+            <div class="layer-title">API Gateway</div>
+            <div class="components">
+                <div class="component">
+                    <h3>API Gateway</h3>
+                    <p>Authentication, routing, rate limiting</p>
+                    <div class="tech">Kong / AWS API Gateway</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <!-- Backend Services -->
+        <div class="layer backend">
+            <div class="layer-title">Backend Services</div>
+            <div class="components">
+                <div class="component">
+                    <h3>Returns Service</h3>
+                    <p>Core return processing logic</p>
+                    <div class="tech">Node.js + NestJS</div>
+                </div>
+                <div class="component">
+                    <h3>Shipment Service</h3>
+                    <p>Tracking and logistics</p>
+                    <div class="tech">Node.js + NestJS</div>
+                </div>
+                <div class="component">
+                    <h3>Inventory Service</h3>
+                    <p>Stock management</p>
+                    <div class="tech">Node.js + NestJS</div>
+                </div>
+                <div class="component">
+                    <h3>Notification Service</h3>
+                    <p>Email, SMS alerts</p>
+                    <div class="tech">Node.js + NestJS</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <!-- Data Layer -->
+        <div class="layer data">
+            <div class="layer-title">Data Layer</div>
+            <div class="components">
+                <div class="component">
+                    <h3>PostgreSQL</h3>
+                    <p>Primary database</p>
+                    <div class="tech">Supabase</div>
+                </div>
+                <div class="component">
+                    <h3>Redis</h3>
+                    <p>Caching & sessions</p>
+                    <div class="tech">In-memory cache</div>
+                </div>
+                <div class="component">
+                    <h3>RabbitMQ</h3>
+                    <p>Message broker</p>
+                    <div class="tech">Event streaming</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↓</div>
+
+        <!-- External Systems -->
+        <div class="layer external">
+            <div class="layer-title">External Integrations</div>
+            <div class="components">
+                <div class="component">
+                    <h3>Shipping Carriers</h3>
+                    <p>FedEx, UPS tracking</p>
+                    <div class="tech">REST APIs</div>
+                </div>
+                <div class="component">
+                    <h3>Payment Gateway</h3>
+                    <p>Stripe, PayPal</p>
+                    <div class="tech">Payment APIs</div>
+                </div>
+                <div class="component">
+                    <h3>ERP Systems</h3>
+                    <p>SAP, Oracle integration</p>
+                    <div class="tech">SOAP/REST</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="flow">
+            <h3>Return Processing Flow</h3>
+            <div class="flow-steps">
+                <div class="flow-step">Customer Request</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Validation</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Warehouse Assignment</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Inspection</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Inventory Update</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">Customer Notification</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
